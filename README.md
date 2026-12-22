@@ -1,104 +1,80 @@
 # bagi.dev.br
 
-[![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg?style=flat-square)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![Built with Astro](https://img.shields.io/badge/Built_with-Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Hosted on GitHub Pages](https://img.shields.io/badge/Hosted_on-GitHub_Pages-222222?style=flat-square&logo=github&logoColor=white)](https://bagi.dev.br)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg?style=flat-square)](./LICENSE)
+[![Built with Astro](https://img.shields.io/badge/Astro-4.x-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Hosted on GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Live-222222?style=flat-square&logo=github&logoColor=white)](https://bagi.dev.br)
 
-Source code and content for my personal website, bilingual blog, and project documentation hub, live at [bagi.dev.br](https://bagi.dev.br).
-
-Built with **Astro** and **TypeScript**, the site follows a pragmatic TUI-inspired layout (`#05060a` base, `#4d9eff` accent, monospace typography) designed to stay fast, readable, and completely static—while still pulling in live or build-cached data from external APIs and decentralized protocols without a traditional backend server.
+Personal website, bilingual blog (`pt`/`en`), and project documentation hub at [bagi.dev.br](https://bagi.dev.br). Static by default with Astro and TypeScript, pulling live or build-cached data from external APIs and Nostr.
 
 ---
 
-## Architecture & Key Features
+## Features
 
-### Bilingual Content Engine (`pt` / `en`)
+- **Bilingual blog (`pt` / `en`):** Locale routing with mirrored language switching, Zod-validated Markdown collections (`src/content/config.ts`), Shiki highlighting, and GitHub-style alerts.
+- **Remote project docs:** Fetches `README.md` and `docs/` trees from GitHub repositories (`src/lib/github-docs/`), caches by commit SHA, and renders sidebar navigation and pagination.
+- **Scrobbling stats:** ListenBrainz primary with Last.fm fallback (`src/lib/scrobbles/`), build-time static snapshots, client hydration, and taste comparison.
+- **Nostr guestbook:** Serverless shoutbox/shoutwall with ephemeral keypairs, relay sync (`npm run gb:sync`), moderation filters, and NIP-10 CLI replies (`npm run gb:reply`).
+- **IndieWeb & feeds:** Microformats2 (`h-card`, `h-entry`), `rel="me"`, Webmention discovery, 88x31 badges, webrings, `/blogroll.opml`, `/rss.xml`, and `/feed.json`.
+- **Home widgets & 404 shell:** Clock/weather (`America/Bahia`), Git changelog, rotating memes, matrix background, and an interactive terminal on `404.astro`.
 
-- **Strict Locale Routing:** All pages live under `/pt/` and `/en/` with automated path mirroring in the header language switcher (`src/lib/navigation.ts`).
-- **Typed Content Collections:** Blog posts, categories, bio entries, and standalone pages (`/now`, `/uses`, `/colophon`) are validated at build time via Zod schemas in `src/content/config.ts`, supporting IndieWeb post kinds (`article`, `note`, `reply`, `bookmark`, `like`), album review metadata, and contextual fields (`mood`, `listeningTo`, `context`).
-- **Build-Time Memoization & Markdown Pipeline:** `src/lib/blog.ts` caches collection queries across static build passes and computes reading times automatically. `src/lib/markdown.ts` pairs `marked` with **Shiki** (`github-dark`) and transforms GitHub-style callout alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
+---
 
-### Dynamic Project Documentation (`docs/`)
+## Quickstart
 
-- **Remote GitHub Fetcher:** `src/lib/github-docs.ts` pulls `README.md` and `docs/` trees directly from configured project repositories (such as [`bagi-sh/syncdap`](https://github.com/bagi-sh/syncdap)) via the GitHub Trees API and `raw.githubusercontent.com`, falling back to local sibling paths during offline development.
-- **Book-Style Navigation & Caching:** Parses decimal numeric prefixes (`01`, `01.2`, `10`) for natural ordering, generates nested sidebar trees (`DocsSidebar.astro`) and sequential prev/next pagination (`DocsPagination.astro`), rewrites relative Markdown links/images to upstream raw URLs, and caches rendered output in `.cache/github-docs/` keyed by commit SHA.
+```bash
+npm install
+npm run dev      # Start local dev server at http://localhost:4321
+npm run build    # Type-check and build static site into dist/
+npm run preview  # Preview production build locally
+```
 
-### ListenBrainz & Last.fm Scrobbling Stats
+Other useful scripts:
 
-- **Dual-Provider Music Pipeline:** Uses **ListenBrainz** (`src/lib/lastfm/listenbrainz.ts`) as the primary scrobble source with **Last.fm** as fallback. At build time, `src/lib/lastfm/build-cache.ts` generates a static snapshot (`/data/lastfm-stats.json` and `.cache/lastfm/stats.json`), resolves release/artist artwork via Cover Art Archive and Deezer, and cross-links top albums to any matching reviews on the blog.
-- **Client Hydration & Taste Compatibility:** The stats view hydrates instantly from the static JSON snapshot, refreshes against live APIs when new listens are detected, and includes a rank-weighted taste comparison engine (`src/lib/lastfm/taste-compare.ts`) supporting both ListenBrainz and Last.fm usernames.
+```bash
+npm run build:fast   # Build without astro check
+npm run build:fresh  # Force-refresh remote docs cache and rebuild
+npm run gb:sync      # Snapshot Nostr guestbook events to src/data/guestbook.json
+npm run gb:reply     # Sign and publish a NIP-10 reply via CLI
+```
 
-### Serverless Nostr Guestbook & Shoutbox
+---
 
-- **Zero-Account Visitor Messages:** Visitors can leave messages in the homepage shoutbox or full shoutwall without logins or a central database. The client (`src/lib/nostr/`) generates ephemeral Nostr keypairs on the fly via `nostr-tools` and publishes signed notes to configured relays.
-- **Hybrid Sync, Moderation & CLI Replies:** `scripts/sync-guestbook.ts` snapshots relay events into `src/data/guestbook.json` at build time while the client fetches newer notes at runtime. Submissions pass through client-side normalization and content filtering (`src/lib/nostr/moderation.ts`) plus a curated event blocklist (`src/data/blocked-events.json`), and I can sign threaded NIP-10 replies locally via `scripts/reply-guestbook.ts`.
+## Configuration
 
-### IndieWeb & Syndication
+All environment variables are optional (`.env` in the project root):
 
-- **Identity & Discovery:** Implements Microformats2 (`h-card`, `h-entry`), `rel="me"` verification links, Webmention discovery (`src/config/indieweb.ts`), an 88x31 pixel-art button bar, webring navigation, and a curated `/blogroll` with dynamic `/blogroll.opml` export.
-- **Feeds:** Generates unified bilingual syndication feeds at `/rss.xml` (RSS 2.0) and `/feed.json` (JSON Feed 1.1).
-
-### Home Dashboard & Interactive Easter Eggs
-
-- **Live & Build-Time Widgets:** The homepage (`src/components/HomeViewPage.astro`) combines a live `America/Bahia` (GMT-3) clock and weather/forecast panel (`ClimateWidget.astro`), a Git commit changelog (`ChangelogWidget.astro`), a rotating image frame fed by `public/memes/` (`RandomImage.astro`), and a canvas-based `cmatrix` background (`src/lib/cmatrix.ts`).
-- **404 Shell & Chaos Mode:** The 404 page (`src/pages/404.astro`) embeds an interactive Unix shell simulator (`src/lib/cli-engine.ts`) with a virtual filesystem, `neofetch`, Konami-code `sudo` elevation, and tab-scoped DOM "chaos" mutations (`src/lib/chaos.ts`).
+| Variable | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `PUBLIC_LISTENBRAINZ_USERNAME` | `string` | `bagi-sh` | ListenBrainz profile used for scrobbling stats. |
+| `PUBLIC_LASTFM_USERNAME` | `string` | `nerokkj` | Last.fm fallback username. |
+| `PUBLIC_LASTFM_API_KEY` | `string` | `—` | Last.fm API key for fallback and taste comparison. |
+| `GITHUB_TOKEN` | `string` | `—` | GitHub PAT to raise rate limits when fetching remote docs. |
 
 ---
 
 ## Project Structure
 
 ```text
-├── public/                 # Static assets: fonts, icons, 88x31 badges, memes (CC BY-NC-SA 4.0)
-├── scripts/                # CLI maintenance scripts (Nostr guestbook sync & NIP-10 replies)
+├── public/         # Static assets, icons, 88x31 badges, memes (CC BY-NC-SA 4.0)
+├── scripts/        # Guestbook sync & NIP-10 reply CLIs
 ├── src/
-│   ├── components/         # Astro UI modules (home/, blog/, docs/, indieweb/, guestbook/)
-│   ├── config/             # Site identity, navigation routes, and IndieWeb metadata
-│   ├── content/            # Bilingual Markdown collections & Zod schemas (CC BY-NC-SA 4.0)
-│   ├── data/               # Project definitions, guestbook snapshot, and moderation lists
-│   ├── i18n/               # PT/EN UI string dictionaries and locale helpers
-│   ├── layouts/            # Global HTML shell, metadata tags, and ASCII header comments
-│   ├── lib/                # Core engines (blog, github-docs, lastfm/listenbrainz, nostr, cli)
-│   ├── pages/              # File-based PT/EN routes, RSS/JSON/OPML endpoints, and 404 shell
-│   └── styles/             # Modular TUI stylesheets and CSS custom properties
-├── astro.config.mjs        # Astro configuration, i18n routing, Shiki & Git commit injection
-├── LICENSE-CODE            # GNU General Public License v2.0 (source code)
-└── LICENSE-CONTENT         # Creative Commons BY-NC-SA 4.0 (writing & original media)
+│   ├── components/ # Astro UI modules (home/, blog/, docs/, indieweb/, shoutwall/)
+│   ├── config/     # Site identity, navigation, and IndieWeb metadata
+│   ├── content/    # Bilingual Markdown collections & Zod schemas (CC BY-NC-SA 4.0)
+│   ├── data/       # Project entries, guestbook snapshot, moderation lists
+│   ├── i18n/       # PT/EN UI dictionary (ui.ts)
+│   ├── layouts/    # Global HTML shell and metadata
+│   ├── lib/        # Core logic (blog, github-docs/, scrobbles/, nostr/, cli-engine)
+│   ├── pages/      # File-based PT/EN routes, RSS/JSON/OPML feeds, 404 shell
+│   └── styles/     # Design tokens and modular stylesheets
+├── LICENSE         # GPL v2.0 (source code)
+└── LICENSE-CONTENT # CC BY-NC-SA 4.0 (writing & original media)
 ```
-
----
-
-## Local Development & Environment
-
-1. **Install dependencies:**
-
-   ```bash
-   npm install
-   ```
-
-2. **Configure environment variables (optional):**
-   Create a `.env` file in the project root to override build-time defaults or avoid unauthenticated API rate limits:
-
-   ```env
-   PUBLIC_LISTENBRAINZ_USERNAME=bagi-sh
-   PUBLIC_LASTFM_API_KEY=your_lastfm_api_key
-   PUBLIC_LASTFM_USERNAME=nerokkj
-   GITHUB_TOKEN=your_github_pat
-   ```
-
-3. **Run the dev server or build:**
-   ```bash
-   npm run dev      # Starts local dev server at http://localhost:4321
-   npm run build    # Runs static type/content checks and outputs to dist/
-   npm run preview  # Previews the production build locally
-   ```
 
 ---
 
 ## Licensing
 
-This repository separates **software** from **editorial content and personal media** under two distinct licenses:
-
-- **Source Code (`LICENSE-CODE`):** All Astro components, TypeScript modules, CLI scripts, build utilities, and CSS stylesheets (`src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/styles/`, `scripts/`, and configuration files) are licensed under the **GNU General Public License v2.0 (GPLv2)**. See [`LICENSE-CODE`](./LICENSE-CODE) for full terms.
-
-- **Content & Media (`LICENSE-CONTENT`):** All blog posts, essays, project descriptions, bio texts, and original images/graphics in `src/content/` and `public/` are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**. Third-party 88x31 buttons, fonts, or external assets retain their respective original licenses. See [`LICENSE-CONTENT`](./LICENSE-CONTENT) for full terms.
+- **Code ([`LICENSE`](./LICENSE)):** Source code, scripts, styles, and configuration are licensed under **GPLv2**.
+- **Content & Media ([`LICENSE-CONTENT`](./LICENSE-CONTENT)):** Writing, bio texts, and original media in `src/content/` and `public/` are licensed under **CC BY-NC-SA 4.0**. Third-party badges and assets keep their original licenses.

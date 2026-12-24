@@ -8,7 +8,7 @@ tldr: "Basically making features for the website and yapping on discord."
 tags: ["weekly", "discord", "jobless"]
 series: "Weekly Notes"
 seriesOrder: 1
-featured: true
+featured: false
 # coverImage: "/images/blog/weekly.png"
 mood: "apathetic but chill"
 kind: "article"

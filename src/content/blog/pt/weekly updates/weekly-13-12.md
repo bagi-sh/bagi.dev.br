@@ -8,7 +8,7 @@ tldr: "fazendo codigo pro site e conversando no discord"
 tags: ["semanal", "discord", "desemprego"]
 series: "Notas Semanais"
 seriesOrder: 1
-featured: true
+featured: false
 # coverImage: "/images/blog/weekly.png"
 mood: "apatico mas tranquilo"
 kind: "article"

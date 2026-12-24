@@ -1,11 +1,10 @@
 ---
 title: "Weekly #02 — 23/12"
-pubDate: 2026-12-23T17:21:00-03:00
+pubDate: 2026-12-23T23:13:00-03:00
 # updatedDate: 2026-12-13T00:00:00-03:00
 category: "weekly-updates"
 description: "Prom, phone coming back, and dying again"
 tldr: "it was going well until everything went wrong"
-draft: true
 tags: ["prom", "goodbyes", "email"]
 series: "Weekly Notes"
 seriesOrder: 2

@@ -5,7 +5,6 @@ pubDate: 2026-12-23T23:11:00-03:00
 category: "weekly-updates"
 description: "Formatura, celular voltando e morrendo de novo"
 tldr: "tava indo bem até tudo dar errado"
-draft: true
 tags: ["formatura", "despedidas", "email"]
 series: "Notas Semanais"
 seriesOrder: 2

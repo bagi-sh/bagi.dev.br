@@ -85,6 +85,7 @@ export const indieweb: IndieWebConfig = {
     "https://listenbrainz.org/user/bagi-sh",
     "mailto:bagi.aq@proton.me",
     "https://tiktok.com/@bagi.dev.br",
+    "https://www.chess.com/member/bagi-sh",
     "https://last.fm/user/nerokkj",
     "https://discord.com/users/1163131680178049054",
   ],
